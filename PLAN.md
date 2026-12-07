@@ -28,23 +28,26 @@ after every step, each step ends with something run and verified.
       sample price list.
 - [x] 3. Core: payment-method surcharge (cash / Zelle), paint choice with
       preview colour, services included at no charge; MIT LICENSE.
-- [ ] 4. Core: customer + quote-request validation (name, email/phone,
+- [x] 4. Core: rate calibrated to the owner's reference job ($1,500 for
+      an average ~1,000 sq ft fence); materials estimate (pails of stain,
+      cost) and internal job-cost view (what is left for the crew).
+- [ ] 5. Core: customer + quote-request validation (name, email/phone,
       address, contact consent; section limits) returning field errors.
-- [ ] 5. API: Node.js + TypeScript REST server, `GET /api/health` and
+- [ ] 6. API: Node.js + TypeScript REST server, `GET /api/health` and
       `POST /api/quotes/preview` (stateless calculation), tested over HTTP.
-- [ ] 6. API: SQLite persistence behind a repository interface —
+- [ ] 7. API: SQLite persistence behind a repository interface —
       customers and saved quotes; `POST /api/quotes`, `GET /api/quotes/:id`,
       `GET /api/customers`. Quote stores a snapshot of prices used.
       Price list loaded from an optional git-ignored `prices.local.json`
       (real prices stay out of the repo), else the sample list.
-- [ ] 7. API: PDF generation, `GET /api/quotes/:id/pdf`; test checks
+- [ ] 8. API: PDF generation, `GET /api/quotes/:id/pdf`; test checks
       content-type, PDF header and extracted text (customer, lines, total).
-- [ ] 8. Web: React + Vite quoter form (customer + sections + gates) with
+- [ ] 9. Web: React + Vite quoter form (customer + sections + gates) with
       live preview of the itemised quote, paint picker with colour
       swatches, cash / Zelle choice; component tests.
-- [ ] 9. Web: save quote, download PDF, list of customers and their quotes.
-- [ ] 10. End-to-end browser test of the whole flow, README final pass.
-- [ ] 11. (Optional, owner decision) Customer-facing "request an estimate"
+- [ ] 10. Web: save quote, download PDF, list of customers and their quotes.
+- [ ] 11. End-to-end browser test of the whole flow, README final pass.
+- [ ] 12. (Optional, owner decision) Customer-facing "request an estimate"
       form that produces a non-binding estimate range and a lead for
       staff to confirm.
 
@@ -58,22 +61,31 @@ after every step, each step ends with something run and verified.
 - **Condition pricing:** three conditions (good / weathered / poor); worse
   condition adds a separate "surface prep" percentage line so the customer
   sees why the price is higher.
-- **Real prices stay out of the repo.** The committed price list is
-  sample values; the real rate, surcharges and paint list go in a
-  git-ignored local file (step 6). The PDF shows power washing, cleaning
+- **Prices (owner instruction, 2026-12-07):** the default rate is
+  calibrated from the owner's figure of about $1,500 for an average fence,
+  taken as ~1,000 sq ft -> $1.50 / sq ft; Zelle adds $200. Condition
+  percentages, gate charge, minimum charge and all material figures are
+  still assumptions. A git-ignored `prices.local.json` can override
+  everything. The PDF shows power washing, cleaning
   and tops/detail work as "included at no charge" so the customer sees
   the full value of the job.
 - **Payment:** cash = quoted amount; Zelle adds a flat surcharge line,
   applied after the minimum charge. Tips are not part of the quote; the
   PDF will carry an optional gratuity note.
 - **Who enters the data:** staff quoter (default). Customer self-service
-  is step 10, optional, and gives an estimate, not a binding quote.
+  is the last step, optional, and gives an estimate, not a binding quote.
 - **Test gate:** `.claude/hooks/run-tests.sh` runs `npm test` on Stop.
 
 ## Needs from owner
 
 - Nothing blocks the build. (The Google Maps key is no longer needed.)
-- Confirm: rate is per square **foot** (owner wrote "per square inch");
+- Material figures (could not be fetched: store sites are not reachable
+  from the build container): stain coverage in sq ft per gallon as the
+  crew actually gets it, price paid per 5-gallon pail, other supplies per
+  job. Placeholders: 125 sq ft/gal, $200/pail, $50 supplies.
+- Size of the "average fence" behind the $1,500 figure (assumed ~165 ft
+  x 6 ft, one side).
+- Confirm:
   how the second side is charged (currently 2x area); Zelle extra is a
   flat amount on every job; the real paint brand/colour list.
 - Before any real use: real prices, the business's wording for the PDF

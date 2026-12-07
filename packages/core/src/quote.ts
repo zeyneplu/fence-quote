@@ -53,25 +53,32 @@ export interface Quote {
   totalCents: number;
 }
 
-/** Clearly made-up prices for the demo. Not real prices from any business. */
-export const SAMPLE_PRICE_LIST: PriceList = {
-  label: "SAMPLE PRICES - for demonstration only",
-  ratePerSqFtCents: 125,
+/**
+ * Illustrative default prices, not an official price list.
+ * The rate is calibrated to the owner's reference point: an average
+ * residential fence (taken as about 1,000 sq ft of stained surface, e.g.
+ * ~165 ft x 6 ft, one side) comes to about $1,500 -> $1.50 per sq ft.
+ * Condition percentages, gate charge and minimum are assumptions.
+ */
+export const DEFAULT_PRICE_LIST: PriceList = {
+  label: "Illustrative prices - estimate only",
+  ratePerSqFtCents: 150,
   conditionSurchargePct: { good: 0, weathered: 15, poor: 30 },
   gateCents: 4500,
   minimumChargeCents: 35000,
-  paymentSurchargeCents: { cash: 0, zelle: 15000 },
+  paymentSurchargeCents: { cash: 0, zelle: 20000 },
   includedServices: [
     "Power washing",
     "Dusting off and surface cleaning",
     "Tops and detail work",
   ],
+  // Pecan is the stain the owner named; the rest are placeholders.
+  // Hex values are rough screen previews, not manufacturer colours.
   paints: [
+    { id: "pecan", name: "Pecan (semi-transparent)", hex: "#8B5A2B" },
     { id: "cedar", name: "Cedar Tone", hex: "#A0522D" },
     { id: "redwood", name: "Redwood", hex: "#7B3F2B" },
     { id: "walnut", name: "Walnut Brown", hex: "#5C4033" },
-    { id: "slate", name: "Slate Gray", hex: "#6B7078" },
-    { id: "white", name: "Classic White", hex: "#F5F5F0" },
   ],
 };
 

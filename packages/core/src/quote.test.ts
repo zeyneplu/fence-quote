@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateQuote, type PriceList, type QuoteInput } from "./quote";
+import { calculateQuote, DEFAULT_PRICE_LIST, type PriceList, type QuoteInput } from "./quote";
 
 // Test-only prices, chosen for easy hand arithmetic.
 const prices: PriceList = {
@@ -171,5 +171,22 @@ describe("calculateQuote", () => {
   it("lists the services included at no charge", () => {
     const q = calculateQuote({ ...base, sections: [section()], gates: 0 }, prices);
     expect(q.includedServices).toEqual(["Power washing", "Tops and detail work"]);
+  });
+});
+
+describe("default price list", () => {
+  it("quotes the owner's reference job - an average fence of about 1,000 sq ft, good condition, cash - at $1,500", () => {
+    // 166.5 ft x 6 ft, one side = 999 sq ft
+    const q = calculateQuote(
+      {
+        sections: [{ label: "Fence", lengthFt: 166.5, heightFt: 6, sides: 1, condition: "good" }],
+        gates: 0,
+        paymentMethod: "cash",
+        paintId: DEFAULT_PRICE_LIST.paints[0]!.id,
+      },
+      DEFAULT_PRICE_LIST,
+    );
+    expect(q.totalCents).toBeGreaterThanOrEqual(149500);
+    expect(q.totalCents).toBeLessThanOrEqual(150500);
   });
 });

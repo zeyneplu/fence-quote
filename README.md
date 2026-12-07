@@ -4,8 +4,11 @@ A portfolio project: a small tool for quoting fence-staining jobs from
 hand-measured fence sections. **Work in progress** — see [PLAN.md](PLAN.md).
 
 This is an independent demonstration project. It is not any company's
-product, nothing is deployed, and the prices in it are **made-up sample
-values**, not real prices.
+product and nothing is deployed. The prices in it are **illustrative**:
+the per-square-foot rate is calibrated to a ballpark of about $1,500 for
+an average fence, and the remaining figures (condition percentages, gate
+charge, minimum charge, stain coverage and material costs) are placeholder
+assumptions. It is not an official price list.
 
 ## What works right now
 
@@ -19,7 +22,10 @@ values**, not real prices.
   surcharge (cash or Zelle). The quote also carries the chosen paint with
   its preview colour and the services included at no charge. Money is in
   whole cents.
-- `SAMPLE_PRICE_LIST` — the labelled sample prices.
+- `estimateMaterials` / `estimateJobCosts` — pails of stain needed for an
+  area and, for the business's own eyes, what a job leaves for the crew
+  after materials.
+- `DEFAULT_PRICE_LIST`, `DEFAULT_MATERIALS` — the illustrative defaults.
 
 There is no API, database, web page or PDF yet; those are planned steps.
 
