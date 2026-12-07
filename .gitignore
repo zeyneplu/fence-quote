@@ -7,3 +7,5 @@ coverage/
 !.env.example
 *.log
 prices.local.json
+branding.local/
+out/

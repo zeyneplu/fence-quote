@@ -31,23 +31,27 @@ after every step, each step ends with something run and verified.
 - [x] 4. Core: rate calibrated to the owner's reference job ($1,500 for
       an average ~1,000 sq ft fence); materials estimate (pails of stain,
       cost) and internal job-cost view (what is left for the crew).
-- [ ] 5. Core: customer + quote-request validation (name, email/phone,
+- [x] 5. PDF template: `packages/pdf` `renderQuotePdf` (pdfkit) — logo /
+      business header, customer, job summary with stain swatch, charges
+      table, included services, total, notes, signature lines, multi-page.
+      `npm run sample-pdf` writes `out/sample-quote.pdf`.
+- [ ] 6. Core: customer + quote-request validation (name, email/phone,
       address, contact consent; section limits) returning field errors.
-- [ ] 6. API: Node.js + TypeScript REST server, `GET /api/health` and
+- [ ] 7. API: Node.js + TypeScript REST server, `GET /api/health` and
       `POST /api/quotes/preview` (stateless calculation), tested over HTTP.
-- [ ] 7. API: SQLite persistence behind a repository interface —
+- [ ] 8. API: SQLite persistence behind a repository interface —
       customers and saved quotes; `POST /api/quotes`, `GET /api/quotes/:id`,
       `GET /api/customers`. Quote stores a snapshot of prices used.
       Price list loaded from an optional git-ignored `prices.local.json`
       (real prices stay out of the repo), else the sample list.
-- [ ] 8. API: PDF generation, `GET /api/quotes/:id/pdf`; test checks
-      content-type, PDF header and extracted text (customer, lines, total).
-- [ ] 9. Web: React + Vite quoter form (customer + sections + gates) with
+- [ ] 9. API: `GET /api/quotes/:id/pdf` serving the saved quote through
+      `renderQuotePdf` with branding from `branding.local/`; HTTP test.
+- [ ] 10. Web: React + Vite quoter form (customer + sections + gates) with
       live preview of the itemised quote, paint picker with colour
       swatches, cash / Zelle choice; component tests.
-- [ ] 10. Web: save quote, download PDF, list of customers and their quotes.
-- [ ] 11. End-to-end browser test of the whole flow, README final pass.
-- [ ] 12. (Optional, owner decision) Customer-facing "request an estimate"
+- [ ] 11. Web: save quote, download PDF, list of customers and their quotes.
+- [ ] 12. End-to-end browser test of the whole flow, README final pass.
+- [ ] 13. (Optional, owner decision) Customer-facing "request an estimate"
       form that produces a non-binding estimate range and a lead for
       staff to confirm.
 
@@ -72,6 +76,12 @@ after every step, each step ends with something run and verified.
 - **Payment:** cash = quoted amount; Zelle adds a flat surcharge line,
   applied after the minimum charge. Tips are not part of the quote; the
   PDF will carry an optional gratuity note.
+- **Branding stays out of the repo.** The PDF template takes branding
+  (name, tagline, contact lines, logo, accent colour) as input. The real
+  business logo and name live in the git-ignored `branding.local/`
+  folder; the committed default is the neutral "Picketline (demo)".
+- **PDF library:** pdfkit (pure Node, no browser needed on the server).
+  Tests read the PDF back with pdfjs-dist and assert on the text.
 - **Who enters the data:** staff quoter (default). Customer self-service
   is the last step, optional, and gives an estimate, not a binding quote.
 - **Test gate:** `.claude/hooks/run-tests.sh` runs `npm test` on Stop.
@@ -85,6 +95,8 @@ after every step, each step ends with something run and verified.
   job. Placeholders: 125 sq ft/gal, $200/pail, $50 supplies.
 - Size of the "average fence" behind the $1,500 figure (assumed ~165 ft
   x 6 ft, one side).
+- Business contact details for the PDF header (phone, email, service
+  area) and any standard terms wording.
 - Confirm:
   how the second side is charged (currently 2x area); Zelle extra is a
   flat amount on every job; the real paint brand/colour list.

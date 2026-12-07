@@ -27,7 +27,18 @@ assumptions. It is not an official price list.
   after materials.
 - `DEFAULT_PRICE_LIST`, `DEFAULT_MATERIALS` — the illustrative defaults.
 
-There is no API, database, web page or PDF yet; those are planned steps.
+`packages/pdf`, tested by reading the generated PDF back:
+
+- `renderQuotePdf` — a one-page (or multi-page for long jobs) US Letter
+  estimate: business header with optional logo, customer, job summary
+  with a stain-colour swatch, itemised charges, services included at no
+  charge, total, notes and signature lines.
+- `npm run sample-pdf` writes `out/sample-quote.pdf` for a fictional
+  customer. Branding (name, logo, colours) is read from an optional
+  git-ignored `branding.local/` folder; without it a neutral demo header
+  is used.
+
+There is no API, database or web page yet; those are planned steps.
 
 ## Run the tests
 
@@ -42,7 +53,7 @@ npm run typecheck
 ## Planned
 
 A REST API (Node.js + TypeScript) that saves customers and quotes to a
-database and renders the quote as a PDF, and a React + Vite form for the
+database and serves the quote PDF, and a React + Vite form for the
 person doing the quoting. Fence lengths are entered by hand on purpose:
 they are measured on site, not estimated from a map.
 
