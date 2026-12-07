@@ -38,27 +38,29 @@ after every step (and to `main` when the owner asks), each step ends with someth
 - [x] 6. CI: GitHub Actions — install, typecheck, tests (Node 22 + 24),
       sample PDF uploaded as an artifact. `main` fast-forwarded to `build`
       on the owner's instruction.
-- [x] 7. Core: customer + quote-request validation (name, email/phone,
-      address, contact consent; section limits) returning field errors.
-- [ ] 8. API: Node.js + TypeScript REST server, `GET /api/health` and
-      `POST /api/quotes/preview` (stateless calculation), tested over HTTP.
-- [ ] 9. API: Postgres (Neon) persistence behind a repository interface —
-      customers and saved quotes; `POST /api/quotes`, `GET /api/quotes/:id`,
-      `GET /api/customers`. Quote stores a snapshot of prices used.
-      Price list loaded from an optional git-ignored `prices.local.json`
-      (real prices stay out of the repo), else the sample list.
-- [ ] 10. API: `GET /api/quotes/:id/pdf` serving the saved quote through
-      `renderQuotePdf` with branding from `branding.local/`; HTTP test.
-- [ ] 11. Web: React + Vite quoter form (customer + sections + gates) with
-      live preview of the itemised quote, paint picker with colour
-      swatches, cash / Zelle choice; component tests.
-- [ ] 12. Web: save quote, download PDF, list of customers and their quotes.
-- [ ] 13. End-to-end browser test of the whole flow, README final pass.
-- [ ] 14. Login: a password gate before any customer data is reachable
-      from the internet.
-- [ ] 15. CD: `render.yaml` for one Render web service (API serving the
-      built web app), auto-deploy from `main`; weekly database backup.
-- [ ] 16. (Optional, owner decision) Customer-facing "request an estimate"
+- [x] 7. Core: customer + quote-request validation with per-field errors.
+- [x] 8. API (Express 5): health, password login (signed HttpOnly cookie,
+      lockout after 5 wrong tries), config, quote preview. Production
+      refuses to start without its secrets.
+- [x] 9. Storage: Postgres behind a small `Db` interface (node-postgres
+      for Neon, PGlite for tests and local runs); save / fetch quotes,
+      customers list and detail; customers matched by email or phone.
+- [x] 10. API: `GET /api/quotes/:id/pdf`; public branding + logo endpoints.
+- [x] 11. Web (React + Vite): login, quote form with live total from the
+      shared core, stain swatches, cash / Zelle, crew-only cost panel.
+- [x] 12. Web: save quote, open PDF, customers list with search, customer
+      detail, new quote for an existing customer.
+- [x] 13. End-to-end browser script (`scripts/e2e.cjs`) run against the
+      built app on a real Postgres 16; phone layout checked.
+- [x] 14. Deploy config: `render.yaml` (one free web service, auto-deploy
+      from `main`), `.env.example`, CI also builds the web app.
+- [ ] 15. Owner: create the Render service and paste the secrets (see
+      README "Deploying"); then check the live URL together.
+- [ ] 16. Scheduled database backup (weekly `pg_dump` to private storage).
+- [ ] 17. Feedback round from the business (PDF wording, prices, colours).
+- [ ] 18. (Optional) edit / delete customers and quotes; quote status
+      (sent / accepted / done); follow-up message reminders.
+- [ ] 19. (Optional, owner decision) Customer-facing "request an estimate"
       form that produces a non-binding estimate range and a lead for
       staff to confirm.
 
@@ -93,8 +95,16 @@ after every step (and to `main` when the owner asks), each step ends with someth
   Neon free Postgres, both in the Ohio region. Storage is therefore
   Postgres, not SQLite. Connection strings are secrets: they live in
   Render's environment variables and a local `.env`, never in the repo.
-  Tests will run against an in-process Postgres (pglite) or a throwaway
-  database, not the owner's Neon project.
+  Tests run against an in-process Postgres (PGlite); the same API tests
+  were also run once against a real local Postgres 16 through the
+  production driver (`TEST_DATABASE_URL`). Never against the owner's Neon
+  project. Schema is created idempotently at start-up, so only the pooled
+  `DATABASE_URL` is needed.
+- **Login:** one shared staff password (`APP_PASSWORD`), session in a
+  signed HttpOnly SameSite=Strict cookie valid 7 days. Enough for two
+  users; per-user accounts are not planned.
+- **Runtime:** the server runs TypeScript directly with `tsx` (no compile
+  step); the web app is built by Vite and served by the API process.
 - **Who enters the data:** staff quoter (default). Customer self-service
   is the last step, optional, and gives an estimate, not a binding quote.
 - **Test gate:** `.claude/hooks/run-tests.sh` runs `npm test` on Stop.
@@ -108,10 +118,12 @@ after every step (and to `main` when the owner asks), each step ends with someth
   job. Placeholders: 125 sq ft/gal, $200/pail, $50 supplies.
 - Size of the "average fence" behind the $1,500 figure (assumed ~165 ft
   x 6 ft, one side).
-- Neon connection strings (pooled + direct) pasted into Render's
-  environment variables as `DATABASE_URL` / `DATABASE_URL_UNPOOLED` when
-  the Render service is created (step 15). Neon project
-  `polished-water-70256964`.
+- On Render (step 15): the Neon pooled connection string as
+  `DATABASE_URL`, a staff password as `APP_PASSWORD`, and the business
+  name / tagline / contact lines as `BRAND_*`.
+- Logo on the hosted app: the logo file is git-ignored, so the hosted
+  version shows the business name as text until the owner decides to
+  commit the logo (or supplies it another way).
 - Business contact details for the PDF header (phone, email, service
   area) and any standard terms wording.
 - Confirm:

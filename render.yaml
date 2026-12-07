@@ -1,0 +1,33 @@
+# Render Blueprint: one free web service that runs the API and serves the
+# built web app. Field names were written from memory of Render's docs and
+# could not be checked against the live documentation from the build
+# environment - if Render rejects this file, create the service by hand
+# with the same values (see README, "Deploying").
+services:
+  - type: web
+    name: fence-quote
+    runtime: node
+    plan: free
+    region: ohio
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL # Neon pooled connection string
+        sync: false
+      - key: APP_PASSWORD # staff login, at least 12 characters
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: BRAND_NAME
+        sync: false
+      - key: BRAND_TAGLINE
+        sync: false
+      - key: BRAND_CONTACT # lines separated by |
+        sync: false

@@ -68,6 +68,21 @@ export function createApp(options: AppOptions): Express {
     res.json({ ok: true });
   });
 
+  // Public: the login page shows who it belongs to.
+  api.get("/branding", (_req, res) => {
+    res.json({ businessName: branding.businessName, tagline: branding.tagline, hasLogo: Boolean(branding.logoPng) });
+  });
+
+  api.get("/branding/logo", (_req, res) => {
+    if (!branding.logoPng) {
+      res.status(404).json({ error: "No logo configured." });
+      return;
+    }
+    res.set("Content-Type", "image/png");
+    res.set("Cache-Control", "public, max-age=3600");
+    res.send(branding.logoPng);
+  });
+
   api.post("/login", (req, res) => {
     const who = req.ip ?? "unknown";
     if (limiter.isLocked(who, now())) {

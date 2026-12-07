@@ -90,6 +90,32 @@ describe("health", () => {
   });
 });
 
+describe("branding", () => {
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    "base64",
+  );
+
+  it("tells the login page the business name without a session", async () => {
+    const res = await request(makeApp({ branding: { businessName: "Test Fence Co", tagline: "We test" } }))
+      .get("/api/branding")
+      .expect(200);
+    expect(res.body).toEqual({ businessName: "Test Fence Co", tagline: "We test", hasLogo: false });
+  });
+
+  it("serves the logo when one is configured", async () => {
+    const app = makeApp({ branding: { businessName: "Test Fence Co", logoPng: png } });
+    expect((await request(app).get("/api/branding")).body.hasLogo).toBe(true);
+    const res = await request(app).get("/api/branding/logo").expect(200);
+    expect(res.headers["content-type"]).toBe("image/png");
+    expect(Buffer.compare(res.body as Buffer, png)).toBe(0);
+  });
+
+  it("answers 404 for the logo when there is none", async () => {
+    await request(makeApp()).get("/api/branding/logo").expect(404);
+  });
+});
+
 describe("login", () => {
   it.each([
     ["get", "/api/config"],
