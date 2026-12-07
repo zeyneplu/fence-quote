@@ -11,3 +11,5 @@ branding.local/
 out/
 research_notes/
 reports/
+.data/
+materials.local.json

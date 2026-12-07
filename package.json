@@ -5,12 +5,15 @@
   "description": "Picketline - a demo fence-staining quote tool (sample prices only)",
   "license": "MIT",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p packages/core && tsc --noEmit -p packages/pdf",
-    "sample-pdf": "vite-node scripts/sample-quote.ts"
+    "typecheck": "tsc --noEmit -p packages/core && tsc --noEmit -p packages/pdf && tsc --noEmit -p apps/api",
+    "sample-pdf": "vite-node scripts/sample-quote.ts",
+    "start": "tsx apps/api/src/server.ts",
+    "dev:api": "tsx watch apps/api/src/server.ts"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
