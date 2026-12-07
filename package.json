@@ -1,0 +1,16 @@
+{
+  "name": "picketline",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Picketline - a demo fence-staining quote tool (sample prices only)",
+  "license": "MIT",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p packages/core"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}
