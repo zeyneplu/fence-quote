@@ -13,6 +13,17 @@ export interface FenceSection {
 export interface QuoteInput {
   sections: FenceSection[];
   gates: number;
+  paymentMethod: PaymentMethod;
+  paintId: string;
+}
+
+export type PaymentMethod = "cash" | "zelle";
+
+export interface PaintOption {
+  id: string;
+  name: string;
+  /** Preview colour, e.g. "#A0522D". */
+  hex: string;
 }
 
 export interface PriceList {
@@ -21,10 +32,13 @@ export interface PriceList {
   conditionSurchargePct: Record<FenceCondition, number>;
   gateCents: number;
   minimumChargeCents: number;
+  paymentSurchargeCents: Record<PaymentMethod, number>;
+  includedServices: string[];
+  paints: PaintOption[];
 }
 
 export interface LineItem {
-  kind: "staining" | "prep" | "gates" | "minimum";
+  kind: "staining" | "prep" | "gates" | "minimum" | "payment";
   description: string;
   amountCents: number;
 }
@@ -32,6 +46,8 @@ export interface LineItem {
 export interface Quote {
   priceListLabel: string;
   lineItems: LineItem[];
+  includedServices: string[];
+  paint: PaintOption;
   totalAreaSqFt: number;
   subtotalCents: number;
   totalCents: number;
@@ -44,7 +60,22 @@ export const SAMPLE_PRICE_LIST: PriceList = {
   conditionSurchargePct: { good: 0, weathered: 15, poor: 30 },
   gateCents: 4500,
   minimumChargeCents: 35000,
+  paymentSurchargeCents: { cash: 0, zelle: 15000 },
+  includedServices: [
+    "Power washing",
+    "Dusting off and surface cleaning",
+    "Tops and detail work",
+  ],
+  paints: [
+    { id: "cedar", name: "Cedar Tone", hex: "#A0522D" },
+    { id: "redwood", name: "Redwood", hex: "#7B3F2B" },
+    { id: "walnut", name: "Walnut Brown", hex: "#5C4033" },
+    { id: "slate", name: "Slate Gray", hex: "#6B7078" },
+    { id: "white", name: "Classic White", hex: "#F5F5F0" },
+  ],
 };
+
+const PAYMENT_LABEL: Record<PaymentMethod, string> = { cash: "Cash", zelle: "Zelle" };
 
 export function formatCents(cents: number): string {
   return "$" + (cents / 100).toFixed(2);
@@ -53,6 +84,7 @@ export function formatCents(cents: number): string {
 /**
  * Itemised quote for staining one or more fence sections.
  * Every line is rounded to whole cents; the total is the sum of the lines.
+ * `subtotalCents` is the work before the minimum charge and payment surcharge.
  */
 export function calculateQuote(input: QuoteInput, prices: PriceList): Quote {
   if (input.sections.length === 0) {
@@ -60,6 +92,15 @@ export function calculateQuote(input: QuoteInput, prices: PriceList): Quote {
   }
   if (!Number.isInteger(input.gates) || input.gates < 0) {
     throw new RangeError("gates must be a whole number >= 0");
+  }
+
+  const paymentSurcharge = prices.paymentSurchargeCents[input.paymentMethod];
+  if (paymentSurcharge === undefined) {
+    throw new RangeError("unknown payment method: " + String(input.paymentMethod));
+  }
+  const paint = prices.paints.find((p) => p.id === input.paintId);
+  if (!paint) {
+    throw new RangeError("unknown paint: " + String(input.paintId));
   }
 
   const lineItems: LineItem[] = [];
@@ -105,11 +146,21 @@ export function calculateQuote(input: QuoteInput, prices: PriceList): Quote {
     });
   }
 
+  if (paymentSurcharge > 0) {
+    lineItems.push({
+      kind: "payment",
+      description: PAYMENT_LABEL[input.paymentMethod] + " payment surcharge",
+      amountCents: paymentSurcharge,
+    });
+  }
+
   return {
     priceListLabel: prices.label,
     lineItems,
+    includedServices: [...prices.includedServices],
+    paint,
     totalAreaSqFt,
     subtotalCents,
-    totalCents: Math.max(subtotalCents, prices.minimumChargeCents),
+    totalCents: Math.max(subtotalCents, prices.minimumChargeCents) + paymentSurcharge,
   };
 }

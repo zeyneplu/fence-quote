@@ -15,7 +15,10 @@ values**, not real prices.
 - `calculateQuote` — turns fence sections (length, height, sides,
   condition) and a gate count into an itemised quote: staining per
   section, a surface-prep surcharge for weathered or poor fences, a
-  per-gate charge and a minimum-charge adjustment. Money is in whole cents.
+  per-gate charge, a minimum-charge adjustment and a payment-method
+  surcharge (cash or Zelle). The quote also carries the chosen paint with
+  its preview colour and the services included at no charge. Money is in
+  whole cents.
 - `SAMPLE_PRICE_LIST` — the labelled sample prices.
 
 There is no API, database, web page or PDF yet; those are planned steps.
@@ -36,6 +39,10 @@ A REST API (Node.js + TypeScript) that saves customers and quotes to a
 database and renders the quote as a PDF, and a React + Vite form for the
 person doing the quoting. Fence lengths are entered by hand on purpose:
 they are measured on site, not estimated from a map.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
 
 ## Credits
 
