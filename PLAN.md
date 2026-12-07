@@ -38,7 +38,7 @@ after every step (and to `main` when the owner asks), each step ends with someth
 - [x] 6. CI: GitHub Actions — install, typecheck, tests (Node 22 + 24),
       sample PDF uploaded as an artifact. `main` fast-forwarded to `build`
       on the owner's instruction.
-- [ ] 7. Core: customer + quote-request validation (name, email/phone,
+- [x] 7. Core: customer + quote-request validation (name, email/phone,
       address, contact consent; section limits) returning field errors.
 - [ ] 8. API: Node.js + TypeScript REST server, `GET /api/health` and
       `POST /api/quotes/preview` (stateless calculation), tested over HTTP.
