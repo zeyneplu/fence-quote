@@ -42,7 +42,7 @@ after every step (and to `main` when the owner asks), each step ends with someth
       address, contact consent; section limits) returning field errors.
 - [ ] 8. API: Node.js + TypeScript REST server, `GET /api/health` and
       `POST /api/quotes/preview` (stateless calculation), tested over HTTP.
-- [ ] 9. API: SQLite persistence behind a repository interface —
+- [ ] 9. API: Postgres (Neon) persistence behind a repository interface —
       customers and saved quotes; `POST /api/quotes`, `GET /api/quotes/:id`,
       `GET /api/customers`. Quote stores a snapshot of prices used.
       Price list loaded from an optional git-ignored `prices.local.json`
@@ -54,9 +54,11 @@ after every step (and to `main` when the owner asks), each step ends with someth
       swatches, cash / Zelle choice; component tests.
 - [ ] 12. Web: save quote, download PDF, list of customers and their quotes.
 - [ ] 13. End-to-end browser test of the whole flow, README final pass.
-- [ ] 14. CD: deploy the API + web app (host is an owner decision) from
-      CI on pushes to `main`.
-- [ ] 15. (Optional, owner decision) Customer-facing "request an estimate"
+- [ ] 14. Login: a password gate before any customer data is reachable
+      from the internet.
+- [ ] 15. CD: `render.yaml` for one Render web service (API serving the
+      built web app), auto-deploy from `main`; weekly database backup.
+- [ ] 16. (Optional, owner decision) Customer-facing "request an estimate"
       form that produces a non-binding estimate range and a lead for
       staff to confirm.
 
@@ -87,6 +89,12 @@ after every step (and to `main` when the owner asks), each step ends with someth
   folder; the committed default is the neutral "Picketline (demo)".
 - **PDF library:** pdfkit (pure Node, no browser needed on the server).
   Tests read the PDF back with pdfjs-dist and assert on the text.
+- **Hosting (owner decision, 2026-12-07):** Render free web service +
+  Neon free Postgres, both in the Ohio region. Storage is therefore
+  Postgres, not SQLite. Connection strings are secrets: they live in
+  Render's environment variables and a local `.env`, never in the repo.
+  Tests will run against an in-process Postgres (pglite) or a throwaway
+  database, not the owner's Neon project.
 - **Who enters the data:** staff quoter (default). Customer self-service
   is the last step, optional, and gives an estimate, not a binding quote.
 - **Test gate:** `.claude/hooks/run-tests.sh` runs `npm test` on Stop.
@@ -100,6 +108,10 @@ after every step (and to `main` when the owner asks), each step ends with someth
   job. Placeholders: 125 sq ft/gal, $200/pail, $50 supplies.
 - Size of the "average fence" behind the $1,500 figure (assumed ~165 ft
   x 6 ft, one side).
+- Neon connection strings (pooled + direct) pasted into Render's
+  environment variables as `DATABASE_URL` / `DATABASE_URL_UNPOOLED` when
+  the Render service is created (step 15). Neon project
+  `polished-water-70256964`.
 - Business contact details for the PDF header (phone, email, service
   area) and any standard terms wording.
 - Confirm:
