@@ -1,50 +1,65 @@
 # Plan — Picketline (demo fence-staining quote tool)
 
 Picketline is a made-up, neutral name. This is an independent portfolio
-demonstration; all prices are clearly labelled sample values.
+demonstration; all prices are clearly labelled sample values and any
+customer records in it are fake.
 
 Rules of work: one step per turn, test-first, commit + push to `build`
 after every step, each step ends with something run and verified.
 
+## Scope (changed by owner, 2026-12-07)
+
+- **No automated measuring.** Fence length is critical and map/parcel
+  based measuring can be wrong, so lengths are measured by a person and
+  typed in. Map, geocoding and Google Maps steps are dropped.
+- **Main flow:** staff quoter enters customer details + fence sections
+  (length, height, sides, condition) + gates -> itemised quote -> saved to
+  a database -> professional PDF with estimate and charges outlined.
+- **Customer records** are kept so the business can send friendly
+  follow-up messages later. Sending messages is out of scope for now;
+  the record stores a contact-consent flag so it can be done properly.
+
 ## Steps
 
-- [x] 1. Scaffold npm workspace (TypeScript + Vitest), `packages/core` with
-      first pure function `stainableAreaSqFt` (length x height x sides),
+- [x] 1. Scaffold npm workspace (TypeScript + Vitest), `stainableAreaSqFt`,
       Stop-hook test gate, README, .gitignore, .env.example.
-- [ ] 2. Core: fence geometry — length of a fence line from manually entered
-      segments (feet) and from lat/lng points (haversine), total length.
-- [ ] 3. Core: pricing rules — per-sq-ft rate, gates, minimum charge, money
-      in integer cents; returns itemised line items + total.
-- [ ] 4. Core: quote input validation + `buildQuote` (segments + options ->
-      itemised quote) with a labelled sample price list.
-- [ ] 5. API: Node.js + TypeScript REST server, `POST /api/quotes` and
-      `GET /api/health`, tested over HTTP.
-- [ ] 6. API: PDF generation, `POST /api/quotes/pdf` returns a PDF; test
-      checks content-type, PDF header and extracted text.
-- [ ] 7. Web: React + Vite app with manual segment entry form calling the
-      API and showing the itemised quote; component tests.
-- [ ] 8. Web: `MapProvider` interface + keyless implementation (manual
-      entry; free tile map if reachable) to draw/measure the fence line.
-- [ ] 9. Web: address search behind a `Geocoder` interface (keyless
-      implementation), "Download PDF" button.
-- [ ] 10. Google Maps `MapProvider` adapter behind the same interface
-      (inactive without a key), end-to-end browser test of the keyless
-      flow, README final pass.
+- [x] 2. Core: `calculateQuote` — sections with condition, prep surcharge,
+      gates, minimum charge, integer cents, itemised lines; labelled
+      sample price list.
+- [ ] 3. Core: customer + quote-request validation (name, email/phone,
+      address, contact consent; section limits) returning field errors.
+- [ ] 4. API: Node.js + TypeScript REST server, `GET /api/health` and
+      `POST /api/quotes/preview` (stateless calculation), tested over HTTP.
+- [ ] 5. API: SQLite persistence behind a repository interface —
+      customers and saved quotes; `POST /api/quotes`, `GET /api/quotes/:id`,
+      `GET /api/customers`. Quote stores a snapshot of prices used.
+- [ ] 6. API: PDF generation, `GET /api/quotes/:id/pdf`; test checks
+      content-type, PDF header and extracted text (customer, lines, total).
+- [ ] 7. Web: React + Vite quoter form (customer + sections + gates) with
+      live preview of the itemised quote; component tests.
+- [ ] 8. Web: save quote, download PDF, list of customers and their quotes.
+- [ ] 9. End-to-end browser test of the whole flow, README final pass.
+- [ ] 10. (Optional, owner decision) Customer-facing "request an estimate"
+      form that produces a non-binding estimate range and a lead for
+      staff to confirm.
 
 ## Decisions recorded
 
-- **Stack:** as suggested — Node.js + TypeScript API, React + Vite front
-  end, server-side PDF. npm workspaces monorepo so the pure core is shared
-  by API and web. Vitest for tests (fast, TS without a build step).
+- **Stack:** Node.js + TypeScript API, React + Vite front end, server-side
+  PDF, npm workspaces so the pure core is shared. Vitest for tests.
 - **Name:** "Picketline" (invented; not any company's name).
-- **Units:** feet / square feet; money will be integer cents to avoid
-  floating-point rounding in totals.
-- **Test gate:** `.claude/hooks/run-tests.sh` runs `npm test` on Stop
-  (installs with `npm ci` first if `node_modules` is missing).
+- **Units:** feet / square feet; money in integer cents; each line is
+  rounded to whole cents and the total is the sum of the lines.
+- **Condition pricing:** three conditions (good / weathered / poor); worse
+  condition adds a separate "surface prep" percentage line so the customer
+  sees why the price is higher.
+- **Who enters the data:** staff quoter (default). Customer self-service
+  is step 10, optional, and gives an estimate, not a binding quote.
+- **Test gate:** `.claude/hooks/run-tests.sh` runs `npm test` on Stop.
 
 ## Needs from owner
 
-- **Google Maps API key** (Maps JavaScript + Geocoding/Places) with
-  billing enabled, for the optional Google map provider in step 10. To be
-  supplied via `.env` (`GOOGLE_MAPS_API_KEY`), never committed. The app is
-  built and tested without it.
+- Nothing blocks the build. (The Google Maps key is no longer needed.)
+- Before any real use: real prices, the business's wording for the PDF
+  (terms, validity period, tax), and a decision on customer-data
+  consent/retention. The demo ships with sample prices and fake data only.
