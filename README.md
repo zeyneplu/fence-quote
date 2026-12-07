@@ -57,6 +57,14 @@ database and serves the quote PDF, and a React + Vite form for the
 person doing the quoting. Fence lengths are entered by hand on purpose:
 they are measured on site, not estimated from a map.
 
+## Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main`
+and `build` and on pull requests to `main`: clean install, typecheck and
+the test suite on Node 22 and 24, then it renders the sample quote PDF
+and uploads it as a build artifact. There is no deployment step yet
+because there is no server or web app to deploy.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).

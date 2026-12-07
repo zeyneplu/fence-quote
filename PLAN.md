@@ -5,7 +5,7 @@ demonstration; all prices are clearly labelled sample values and any
 customer records in it are fake.
 
 Rules of work: one step per turn, test-first, commit + push to `build`
-after every step, each step ends with something run and verified.
+after every step (and to `main` when the owner asks), each step ends with something run and verified.
 
 ## Scope (changed by owner, 2026-12-07)
 
@@ -35,23 +35,28 @@ after every step, each step ends with something run and verified.
       business header, customer, job summary with stain swatch, charges
       table, included services, total, notes, signature lines, multi-page.
       `npm run sample-pdf` writes `out/sample-quote.pdf`.
-- [ ] 6. Core: customer + quote-request validation (name, email/phone,
+- [x] 6. CI: GitHub Actions — install, typecheck, tests (Node 22 + 24),
+      sample PDF uploaded as an artifact. `main` fast-forwarded to `build`
+      on the owner's instruction.
+- [ ] 7. Core: customer + quote-request validation (name, email/phone,
       address, contact consent; section limits) returning field errors.
-- [ ] 7. API: Node.js + TypeScript REST server, `GET /api/health` and
+- [ ] 8. API: Node.js + TypeScript REST server, `GET /api/health` and
       `POST /api/quotes/preview` (stateless calculation), tested over HTTP.
-- [ ] 8. API: SQLite persistence behind a repository interface —
+- [ ] 9. API: SQLite persistence behind a repository interface —
       customers and saved quotes; `POST /api/quotes`, `GET /api/quotes/:id`,
       `GET /api/customers`. Quote stores a snapshot of prices used.
       Price list loaded from an optional git-ignored `prices.local.json`
       (real prices stay out of the repo), else the sample list.
-- [ ] 9. API: `GET /api/quotes/:id/pdf` serving the saved quote through
+- [ ] 10. API: `GET /api/quotes/:id/pdf` serving the saved quote through
       `renderQuotePdf` with branding from `branding.local/`; HTTP test.
-- [ ] 10. Web: React + Vite quoter form (customer + sections + gates) with
+- [ ] 11. Web: React + Vite quoter form (customer + sections + gates) with
       live preview of the itemised quote, paint picker with colour
       swatches, cash / Zelle choice; component tests.
-- [ ] 11. Web: save quote, download PDF, list of customers and their quotes.
-- [ ] 12. End-to-end browser test of the whole flow, README final pass.
-- [ ] 13. (Optional, owner decision) Customer-facing "request an estimate"
+- [ ] 12. Web: save quote, download PDF, list of customers and their quotes.
+- [ ] 13. End-to-end browser test of the whole flow, README final pass.
+- [ ] 14. CD: deploy the API + web app (host is an owner decision) from
+      CI on pushes to `main`.
+- [ ] 15. (Optional, owner decision) Customer-facing "request an estimate"
       form that produces a non-binding estimate range and a lead for
       staff to confirm.
 
